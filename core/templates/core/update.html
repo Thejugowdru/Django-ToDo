@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}TaskSphere{% endblock page_title %}
+
+{% block page_style %}
+<link rel="stylesheet" href="{% static 'core/index.css' %}">
+{% endblock page_style %}
+
+{% block page_content %}
+    <div class="container main text-center">
+        <br>
+        <h1 class="my-4 pt-4">Update Task</h1>
+        <form action="" method="post">
+            {% csrf_token %}
+            {{form.task.errors}}
+            {{form.task}} 
+            {{form.complete.label_tag}}
+            {{form.complete}}
+            <br>
+            <button class="btn btn-primary mt-4" type="submit">Update Task</button>
+        </form>
+    </div>
+{% endblock page_content %}

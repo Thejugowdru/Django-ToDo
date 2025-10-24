@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block page_title %}Register{% endblock page_title %}
+
+{% block page_content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+    <div class="card shadow-sm p-4" style="width: 100%; max-width: 400px;">
+        <h3 class="text-center mb-4">Register</h3>
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Loop through all fields -->
+            {% for field in form %}
+                <div class="mb-3">
+                    {{ field.label_tag }}
+
+                    {% if 'password' in field.name %}
+                        <div class="input-group">
+                            {{ field }}
+                            <span class="input-group-text" style="cursor:pointer;" onclick="togglePassword('{{ field.id_for_label }}')">
+                                <i id="icon-{{ field.id_for_label }}" class="bi bi-eye-slash"></i>
+                            </span>
+                        </div>
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div class="text-danger mt-1 small">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary w-100">Register</button>
+        </form>
+
+        <p class="text-center mt-3 mb-0">
+            Already have an account? 
+            <a href="{% url 'login' %}" class="text-primary text-decoration-none">Login here</a>
+        </p>
+    </div>
+</div>
+
+<!-- Bootstrap Icons needed: include in base.html -->
+<script>
+function togglePassword(fieldId) {
+    var input = document.getElementById(fieldId);
+    var icon = document.getElementById('icon-' + fieldId);
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    } else {
+        input.type = "password";
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    }
+}
+</script>
+{% endblock page_content %}
