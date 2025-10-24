@@ -1,0 +1,9 @@
+.form .errorlist{
+    color: red;
+    padding-left: 12px;
+    text-align: left;
+}
+
+.errorlist li{
+    list-style: none;
+}
