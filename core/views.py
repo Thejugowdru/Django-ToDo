@@ -1,52 +1,46 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import AddTaskForm, UpdateTaskForm
 from .models import Task
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic.edit import CreateView, UpdateView, DeleteView
+from django.views.generic.base import View
+from django.urls import reverse_lazy
 
 # Create your views here.
 
 
-@login_required
-def home(request):
-    all_tasks = Task.objects.filter(user=request.user)
-    if request.method == "POST":
-        form = AddTaskForm(request.POST)
-        if form.is_valid():
-            task = form.save(commit=False)
-            task.user = request.user
-            task.save()
-            return redirect('home')
-        return render(request, "core/index.html", {"form": form, "tasks": all_tasks})
+class HomeView(LoginRequiredMixin, CreateView):
+    model = Task
+    form_class = AddTaskForm
+    template_name = "core/index.html"
+    success_url = reverse_lazy('home')
 
-    form = AddTaskForm()
-    return render(request, "core/index.html", {"form": form, "tasks": all_tasks})
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
 
-
-def task_complete(request, pk):
-    task = get_object_or_404(Task, id=pk)
-    task.complete = not (task.complete)
-    task.save()
-    return redirect('home')
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['tasks'] = Task.objects.filter(user=self.request.user)
+        return context
 
 
-def task_update(request, pk):
-    task = get_object_or_404(Task, id=pk)
-
-    if request.method == "POST":
-        form = UpdateTaskForm(request.POST, instance=task)
-        if form.is_valid():
-            form.save()
-            return redirect('home')
-    else:
-        form = UpdateTaskForm(instance=task)
-
-    return render(request, "core/update.html", {
-        "form": form,
-        "tasks": Task.objects.all()
-    })
+class TaskCompleteView(View):
+    def get(self, request, pk, *args, **kwargs):
+        task = get_object_or_404(Task, pk=pk, user=request.user)
+        task.complete = not task.complete
+        task.save()
+        return redirect('home')
 
 
-def task_delete(request, pk):
-    task = get_object_or_404(Task, id=pk)
-    task.delete()
-    return redirect('home')
+class TaskUpdateView(UpdateView):
+    model = Task
+    template_name = "core/update.html"
+    form_class = UpdateTaskForm
+    success_url = reverse_lazy('home')
+
+
+class TaskDeleteView(DeleteView):
+    model = Task
+    context_object_name = "task"
+    success_url = reverse_lazy('home')

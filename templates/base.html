@@ -41,7 +41,10 @@
                     </li>
                     {% else %}
                     <li class="nav-item">
-                        <a class="nav-link text-white fw-bold" href="{% url 'logout' %}">Logout</a>
+                        <form action="{% url 'logout' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn text-white fw-bold">Logout</button>
+                        </form>
                     </li>
                     {% endif %}
                 </ul>

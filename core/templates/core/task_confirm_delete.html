@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}TaskSphere{% endblock page_title %}
+
+{% block page_content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="card shadow p-4 text-center" style="max-width: 400px;">
+        <p class="fs-5 mb-4">Are you sure you want to delete:</p>
+        <p class="fw-bold mb-4">{{ task.task }}</p>
+        <div class="d-flex justify-content-center gap-3">
+            <form action="" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Yes, delete</button>
+            </form>
+            <a href="{% url 'home' %}" class="btn btn-danger">No</a>
+        </div>
+    </div>
+</div>
+{% endblock page_content %}
